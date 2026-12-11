@@ -1,0 +1,27 @@
+[project]
+name = "batterybar"
+version = "0.3.0"
+description = "Cross-vendor mouse battery and connection monitor (console preview)"
+requires-python = ">=3.10"
+dependencies = ["hidapi>=0.14; sys_platform == 'win32'"]
+
+[project.optional-dependencies]
+dev = ["pytest"]
+app = ["PySide6-Essentials>=6.6"]
+
+[project.scripts]
+batterybar = "batterybar.cli:main"
+
+[project.gui-scripts]
+batterybar-app = "batterybar.gui.app:main"
+
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+pythonpath = ["src"]
+testpaths = ["tests"]
