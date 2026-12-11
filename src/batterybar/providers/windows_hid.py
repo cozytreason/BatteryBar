@@ -43,12 +43,18 @@ HOGP_UUID = "{00001812-0000-1000-8000-00805f9b34fb}"   # HID-over-GATT (Bluetoot
 # (36% at the same moment, also matching Synapse), so cross-mode jumps are real
 # device behaviour, not a BatteryBar error.
 _NAGA_BT = ("Razer Naga V2 HyperSpeed", "Razer", BatteryType.REPLACEABLE_CELL, Compatibility.VERIFIED, 400.0)
+# Basilisk X HyperSpeed over Bluetooth: its Bluetooth ID isn't known yet, so
+# it's matched by name only. "basilisk x h" deliberately doesn't match
+# "Basilisk V3 X HyperSpeed" (a different product).
+_BASILISK_X_BT = ("Razer Basilisk X HyperSpeed", "Razer", BatteryType.REPLACEABLE_CELL, Compatibility.EXPERIMENTAL, 450.0)
 BLUETOOTH_IDS = {
     (0x068E, 0x00B5): _NAGA_BT,
 }
 BLUETOOTH_CATALOG = {             # lower-case name fragments
     "naga v2 hyperspeed": _NAGA_BT,
     "naga v2 hs": _NAGA_BT,
+    "basilisk x hyperspeed": _BASILISK_X_BT,
+    "basilisk x hs": _BASILISK_X_BT,
 }
 
 

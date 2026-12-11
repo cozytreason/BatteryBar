@@ -413,3 +413,39 @@ def test_real_naga_bluetooth_ids_from_owner_diag():
     assert bt.info.battery_type == BatteryType.REPLACEABLE_CELL and bt.info.rated_battery_hours == 400
     merged = merge_connection_modes([_naga_receiver(), bt])
     assert len(merged) == 1 and merged[0].info.connection_mode == ConnectionMode.BLUETOOTH
+
+
+
+# ---------------------------------------------------------------- Basilisk X HyperSpeed (from OpenRazer, untested on hardware)
+def _reply_tid(status, cls, cid, arg1, tid):
+    buf = bytearray(90)
+    buf[0], buf[1], buf[5], buf[6], buf[7] = status, tid, 2, cls, cid
+    buf[9] = arg1
+    buf[88] = crc(buf)
+    return b"\x00" + bytes(buf)
+
+
+def test_basilisk_x_hyperspeed_uses_transaction_ff_and_no_charging_query():
+    t = FakeTransport({0x80: _reply_tid(2, 7, 0x80, 128, 0xFF)})
+    m = razer_mouse(0x0083)
+    assert m.info.display_name == "Razer Basilisk X HyperSpeed"
+    assert m.info.battery_type == BatteryType.REPLACEABLE_CELL and m.info.rated_battery_hours == 285
+    r = RazerProvider(t, lambda: True).read(m)
+    assert r.percent == 50 and r.charge_state == ChargeState.NOT_APPLICABLE
+    assert all(req[1] == 0xFF for _, req in t.sent)          # transaction ID 0xFF
+    assert all(req[7] == 0x80 for _, req in t.sent)          # never asks for charging
+
+
+def test_basilisk_x_bluetooth_name_match_but_not_v3_x():
+    from batterybar.providers.windows_hid import bluetooth_lookup
+    assert bluetooth_lookup(0, 0, "Basilisk X HyperSpeed")[0] == "Razer Basilisk X HyperSpeed"
+    assert bluetooth_lookup(0, 0, "BSK V3 X HyperSpeed") is None
+    assert bluetooth_lookup(0, 0, "Basilisk V3 X HyperSpeed") is None
+
+
+def test_basilisk_x_receiver_and_bluetooth_are_one_card():
+    from batterybar.providers.windows_hid import Group, HidInterface, merge_connection_modes
+    h = HidInterface(b"bt-bsk", 0x068E, 0x1234, 1, 2, -1, "Basilisk X HyperSpeed", "", HostTransport.BLUETOOTH, "BTHLE\\b", "btb")
+    bt = build_mouse(Group("c:btb", [h]))[0]
+    out = merge_connection_modes([razer_mouse(0x0083), bt])
+    assert len(out) == 1 and out[0].device_id == "razer:basilisk-x-hyperspeed"

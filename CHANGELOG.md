@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.3.1
+- Experimental support for the **Razer Basilisk X HyperSpeed**: HyperSpeed receiver (`1532:0083`) and Bluetooth. Battery level only (AA cell), using OpenRazer's documented read-only command. Device reports welcome.
+- GitHub releases now publish automatically (build permission fix).
+
 ## 0.3.0 — Desktop app
 - New desktop app: Overview, History and Settings tabs in a dark design.
 - Tray icon that fills and changes colour with your lowest battery; hover for every level.

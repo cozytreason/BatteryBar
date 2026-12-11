@@ -1,6 +1,6 @@
 [project]
 name = "batterybar"
-version = "0.3.0"
+version = "0.3.1"
 description = "Cross-vendor mouse battery and connection monitor (console preview)"
 requires-python = ">=3.10"
 dependencies = ["hidapi>=0.14; sys_platform == 'win32'"]

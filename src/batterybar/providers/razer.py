@@ -88,6 +88,14 @@ CATALOG: dict[int, RazerModel] = {
     0x00B4: RazerModel(0x00B4, "Razer Naga V2 HyperSpeed", ConnectionMode.WIRELESS_24GHZ,
                        BatteryType.REPLACEABLE_CELL, 0x1F, False, Compatibility.VERIFIED,
                        model_family="Naga V2 HyperSpeed", rated_hours=250),
+    # Basilisk X HyperSpeed (AA cell, HyperSpeed receiver + Bluetooth). From
+    # OpenRazer: receiver ID 0x0083; battery is read with transaction ID 0xFF
+    # (not 0x1F); listed as not supporting the charging query. Razer rates it
+    # up to 285 h on HyperSpeed and 450 h on Bluetooth. Not yet tested here.
+    # NOT the newer Basilisk V3 X HyperSpeed (a different product).
+    0x0083: RazerModel(0x0083, "Razer Basilisk X HyperSpeed", ConnectionMode.WIRELESS_24GHZ,
+                       BatteryType.REPLACEABLE_CELL, 0xFF, False, Compatibility.EXPERIMENTAL,
+                       model_family="Basilisk X HyperSpeed", rated_hours=285),
 }
 
 

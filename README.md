@@ -48,10 +48,11 @@ Prefer no installer? Download **`BatteryBar-portable.zip`**, unzip it anywhere, 
 |---|---|---|---|
 | Razer Viper V3 Pro SE | ✅ Verified | ✅ Verified (+ charging) | — |
 | Razer Naga V2 HyperSpeed | ✅ Verified | — | ✅ Verified |
+| Razer Basilisk X HyperSpeed | 🟡 Experimental | — | 🟡 Experimental |
 | Other Bluetooth mice | — | — | 🟡 If Windows knows the level |
 | Any other mouse | Detected, battery not supported yet | | |
 
-**Verified** means checked against Razer Synapse on real hardware. Details, USB IDs and known quirks are in **[docs/COMPATIBILITY.md](docs/COMPATIBILITY.md)**.
+**Verified** means checked against Razer Synapse on real hardware. **Experimental** means it should work but hasn't been confirmed yet. If you own one, a [device report](https://github.com/cozytreason/BatteryBar/issues/new?template=device_report.yml) would help. Details, USB IDs and known quirks are in **[docs/COMPATIBILITY.md](docs/COMPATIBILITY.md)**.
 
 Want your mouse supported? See **[docs/ADDING_A_DEVICE.md](docs/ADDING_A_DEVICE.md)**. A diagnostics report from you is usually all that's needed to start.
 
