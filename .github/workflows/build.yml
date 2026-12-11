@@ -4,6 +4,9 @@ on:
     tags: ["v*"]
   workflow_dispatch:
 
+permissions:
+  contents: write   # needed to publish the release with the installer attached
+
 jobs:
   windows:
     runs-on: windows-latest

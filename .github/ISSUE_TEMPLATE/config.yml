@@ -1,0 +1,5 @@
+blank_issues_enabled: true
+contact_links:
+  - name: Troubleshooting guide
+    url: https://github.com/cozytreason/BatteryBar/blob/main/docs/TROUBLESHOOTING.md
+    about: Common questions (asleep mice, different %, SmartScreen warning) answered here.

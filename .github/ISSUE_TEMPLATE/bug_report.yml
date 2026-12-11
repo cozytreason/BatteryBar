@@ -1,0 +1,39 @@
+name: Bug report
+description: Something in BatteryBar isn't working right
+labels: [bug]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened?
+      description: What you saw, and what you expected instead.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      placeholder: "1. Open BatteryBar\n2. Switch the mouse to Bluetooth\n3. ..."
+  - type: input
+    id: version
+    attributes:
+      label: BatteryBar version
+      description: Shown at the bottom left of the window, e.g. 0.3.0
+    validations:
+      required: true
+  - type: input
+    id: windows
+    attributes:
+      label: Windows version
+      placeholder: Windows 11 24H2
+  - type: textarea
+    id: diag
+    attributes:
+      label: Diagnostics report
+      description: Run `BatteryBar.exe --diag` and paste or attach the report. It has no serial numbers or addresses.
+      render: text
+  - type: textarea
+    id: shots
+    attributes:
+      label: Screenshots
+      description: Optional, but very helpful.

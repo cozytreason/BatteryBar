@@ -1,0 +1,43 @@
+name: Device report
+description: Tell us how BatteryBar works with your mouse, good or bad
+labels: [device]
+body:
+  - type: input
+    id: model
+    attributes:
+      label: Mouse model
+      placeholder: Logitech G Pro X Superlight 2
+    validations:
+      required: true
+  - type: checkboxes
+    id: modes
+    attributes:
+      label: Connections you tested
+      options:
+        - label: 2.4 GHz dongle / receiver
+        - label: USB cable
+        - label: Bluetooth
+  - type: dropdown
+    id: result
+    attributes:
+      label: Result
+      options:
+        - Battery level shown and correct
+        - Battery level shown but different from the mouse's own software
+        - Detected, but battery shows "Not supported yet" / unavailable
+        - Not detected at all
+    validations:
+      required: true
+  - type: input
+    id: reference
+    attributes:
+      label: What the mouse's own software shows
+      placeholder: "Synapse / G HUB / Windows Settings: 64%"
+  - type: textarea
+    id: diag
+    attributes:
+      label: Diagnostics report (one per connection)
+      description: Run `BatteryBar.exe --diag` with the mouse connected in each mode and paste the reports.
+      render: text
+    validations:
+      required: true

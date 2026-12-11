@@ -1,3 +1,5 @@
+> Developer notes kept for maintainers; user documentation is in the README and docs/.
+
 # Owner test guide (first real-hardware run)
 
 Nothing in this project has been run against real mice yet. These steps produce the evidence we need. Record what you see; don't skip the "what to send back" parts.

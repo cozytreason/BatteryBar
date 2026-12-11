@@ -1,23 +1,46 @@
 # Compatibility
 
-Status words: **Verified** (tested on physical hardware, reproducible), **Experimental** (code exists, not yet physically validated), **Reported working**, **Unsupported**, **Unknown**. Verified rows were compared with Razer Synapse by the owner on her own hardware (Windows, 2026-12-11).
+What BatteryBar can read today, and how sure we are.
 
-Protocol source for the Naga row: OpenRazer (GPL-2.0) driver headers/sources — product IDs, transaction ID 0x1F, commands 0x07/0x80 (battery) and 0x07/0x84 (charging). Documentation only; no code copied. This is *evidence from another project*, not our own test.
+| Status | Meaning |
+|---|---|
+| ✅ **Verified** | Tested on real hardware and checked against the manufacturer's software (e.g. Razer Synapse). |
+| 🟡 **Experimental** | Code exists and should work, but hasn't been confirmed on real hardware yet. |
+| ⚪ **Detected only** | Shown in BatteryBar, but its battery can't be read (yet). |
+| ⛔ **Unsupported** | Deliberately not queried. |
 
-| Mouse | Mode | USB ID | Discovery | Battery | Charging state | Status | Notes |
-|---|---|---|---|---|---|---|---|
-| Razer Viper V3 Pro SE | Wired USB | 1532:00DE | Verified | Verified: 76%, same as Synapse | Verified: Charging, same as Synapse | **Verified** | Not in OpenRazer. Live 2.4 GHz → cable switch: no crash; old dongle card shows Disconnected. One early mismatched reply right after plugging in (now filtered) |
-| Razer Viper V3 Pro SE | 2.4 GHz (HyperSpeed dongle) | 1532:00DF | Verified | Verified: matches Synapse (owner check 2026-12-11) | Verified: Not charging | **Verified** | Transaction ID 0x1F works |
-| Razer Viper V3 Pro SE | HyperPolling dongle (sold separately) | unknown | Not yet | — | — | Unknown | Only if the owner uses one |
-| Razer Naga V2 HyperSpeed | 2.4 GHz (receiver) | 1532:00B4 | Verified | Verified: 36%, same as Synapse | n/a (AA cell) | **Verified** | OpenRazer lists only a receiver ID for this model |
-| Razer Naga V2 HyperSpeed | Bluetooth | 068E:00B5 "Naga V2 HS" | Verified | Verified: 52%, same as Synapse (owner check 2026-12-11) | n/a (AA cell) | **Verified** | Level comes from Windows. The mouse reports a different level on Bluetooth than on its receiver (52% vs 36% at the same time; Synapse shows the same), so the % can jump when switching mode |
-| Ordinary wired-only mouse | Wired USB | any | Not yet | n/a | n/a | Unknown | Can't be proven battery-less from USB data alone, so shown as "Unknown", not "no battery" |
-| Razer Viper V3 Pro (non-SE), Viper V3 HyperSpeed, Naga V2 Pro | any | 00C0, 00C1 / 00B8 / 00A7, 00A8 | Detected only | Unsupported | — | Unsupported | Deliberately not queried — different products |
+## Mice
 
-Known gap: the console build cannot prove a mouse is wired-only. It labels unrecognised USB mice "Unknown connection" with battery "not supported yet" rather than claiming "no battery". A verified wired-only list is a Phase 2 follow-up.
+| Mouse | Connection | USB ID | Battery | Charging | Status | Notes |
+|---|---|---|---|---|---|---|
+| Razer Viper V3 Pro SE | 2.4 GHz (HyperSpeed dongle) | `1532:00DF` | ✅ matches Synapse | ✅ | ✅ Verified | |
+| Razer Viper V3 Pro SE | USB cable | `1532:00DE` | ✅ matches Synapse | ✅ shows *Charging* | ✅ Verified | Right after plugging in, the first reply can be stale; BatteryBar ignores it. |
+| Razer Viper V3 Pro SE | HyperPolling dongle (sold separately) | unknown | — | — | ⚪ Detected only | Not tested yet. A diagnostics report would let us add it. |
+| Razer Naga V2 HyperSpeed | 2.4 GHz receiver | `1532:00B4` | ✅ matches Synapse | n/a (AA cell) | ✅ Verified | |
+| Razer Naga V2 HyperSpeed | Bluetooth | `068E:00B5` ("Naga V2 HS") | ✅ matches Synapse | n/a (AA cell) | ✅ Verified | The mouse reports a different level on Bluetooth than on its receiver (52% vs 36% at the same moment, same in Synapse), so the % can jump when you switch mode. |
+| Other Bluetooth mice | Bluetooth | any | 🟡 if Windows shows a battery % in *Settings → Bluetooth & devices* | unknown | 🟡 Experimental | BatteryBar reads the level Windows already has. |
+| Other mice | any | any | — | — | ⚪ Detected only | Shown as *Not supported yet*. |
 
-The owner's mouse is the **Viper V3 Pro SE**, not the standard Viper V3 Pro. They are different products and are not treated as interchangeable.
+### Deliberately not queried
 
-Owner check 2026-12-11: the AULA Hero 68 HE keyboard (has a mouse-type HID interface) is correctly kept off the main list as an uncertain device.
+These look similar to supported mice but are different products, so BatteryBar won't send them anything until someone tests them:
 
-UGREEN MU008 (owner asked 2026-12-11): no published battery protocol; on 2.4 GHz it is treated as a generic mouse (detected, battery not supported). Not pursued over Bluetooth.
+| Mouse | USB IDs |
+|---|---|
+| Razer Viper V3 Pro (non-SE) | `1532:00C0`, `1532:00C1` |
+| Razer Viper V3 HyperSpeed | `1532:00B8` |
+| Razer Naga V2 Pro | `1532:00A7`, `1532:00A8` |
+
+## How to read the table
+
+- **"One card per mouse":** when a supported mouse is on its dongle and its cable (or Bluetooth) at the same time, BatteryBar shows one card and uses whichever connection answers. You can turn this off in Settings if you use two identical mice at once.
+- **Battery levels come from the mouse.** BatteryBar doesn't adjust them. AA-cell levels in particular are the mouse's own estimate.
+- **Keyboards with a "mouse" interface:** many keyboards and combo receivers present a mouse-type interface. BatteryBar keeps those off the main list unless they're known mice. `--diag` lists them.
+- **Wired-only mice:** from USB information alone, a plain wired mouse looks the same as a wireless receiver, so BatteryBar shows *Not supported yet* rather than claiming *no battery*.
+
+## Sources
+
+- Razer USB IDs and the read-only battery and charging commands (`0x07/0x80`, `0x07/0x84`, transaction ID `0x1F`) are from [OpenRazer](https://github.com/openrazer/openrazer)'s driver documentation (GPL-2.0, no code copied). The Viper V3 Pro SE isn't in OpenRazer: its IDs and behaviour were confirmed on real hardware.
+- Rated battery life used for first estimates: Viper V3 Pro SE up to 95 h at 1000 Hz; Naga V2 HyperSpeed about 250 h on 2.4 GHz and 400 h on Bluetooth with an alkaline AA (Razer specifications).
+
+Tested a mouse? Please [open a device report](https://github.com/cozytreason/BatteryBar/issues/new?template=device_report.yml), even if it didn't work.

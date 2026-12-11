@@ -1,3 +1,5 @@
+> Developer notes kept for maintainers; user documentation is in the README and docs/.
+
 # Decisions
 1. Console first, GUI later (owner request); core is UI-independent so a PySide6 front end can reuse it.
 2. Single `hidapi` dependency; Windows properties via `ctypes` (no extra packages).
