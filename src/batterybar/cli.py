@@ -296,10 +296,15 @@ def build_monitor(args, settings: Settings, hid_mod):
     providers = [razer, WindowsBluetoothBatteryProvider()]
     sources = [discovery]
     if settings.experimental_controllers:
+        from batterybar.providers.dualshock4 import DualShock4Provider
+        from batterybar.providers.windows_hid import MICROSOFT_VID
         from batterybar.providers.xinput import XInputControllers
+        providers.insert(1, DualShock4Provider(hid_mod))      # before the Windows Bluetooth provider
+        # Only Microsoft controllers can also appear in XInput, so only they count here.
         pads = XInputControllers(bluetooth_controllers=lambda: sum(
             1 for p in discovery.last_controllers
-            if any(getattr(i, "transport", None) == HostTransport.BLUETOOTH for i in p.interfaces)))
+            if p.info.vendor_id == MICROSOFT_VID
+            and any(getattr(i, "transport", None) == HostTransport.BLUETOOTH for i in p.interfaces)))
         sources.append(pads)
         providers.append(pads)
     return Monitor(sources, providers, args.interval, tracker, estimator=estimator), discovery

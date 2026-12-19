@@ -28,6 +28,7 @@ from batterybar.core.models import (
 )
 from batterybar.providers import winprops
 from batterybar.providers.base import DiscoverySource
+from batterybar.providers.dualshock4 import SONY_VID, is_ds4
 from batterybar.providers.razer import CATALOG as RAZER_CATALOG, RAZER_VID
 
 log = logging.getLogger(__name__)
@@ -43,10 +44,11 @@ HOGP_UUID = "{00001812-0000-1000-8000-00805f9b34fb}"   # HID-over-GATT (Bluetoot
 # (36% at the same moment, also matching Synapse), so cross-mode jumps are real
 # device behaviour, not a BatteryBar error.
 _NAGA_BT = ("Razer Naga V2 HyperSpeed", "Razer", BatteryType.REPLACEABLE_CELL, Compatibility.VERIFIED, 400.0)
-# Basilisk X HyperSpeed over Bluetooth: its Bluetooth ID isn't known yet, so
-# it's matched by name only. "basilisk x h" deliberately doesn't match
+# Basilisk X HyperSpeed over Bluetooth: verified 2026-12-11 (BatteryBar,
+# Windows and Synapse all showed 96%). Its Bluetooth ID isn't recorded yet,
+# so it's matched by name; the fragments deliberately don't match
 # "Basilisk V3 X HyperSpeed" (a different product).
-_BASILISK_X_BT = ("Razer Basilisk X HyperSpeed", "Razer", BatteryType.REPLACEABLE_CELL, Compatibility.EXPERIMENTAL, 450.0)
+_BASILISK_X_BT = ("Razer Basilisk X HyperSpeed", "Razer", BatteryType.REPLACEABLE_CELL, Compatibility.VERIFIED, 450.0)
 BLUETOOTH_IDS = {
     (0x068E, 0x00B5): _NAGA_BT,
 }
@@ -180,27 +182,33 @@ def build_controller(group: Group) -> Optional[DiscoveredMouse]:
     controller, not an uncertain mouse. Battery comes from the level Windows
     keeps for Bluetooth devices (the Bluetooth provider).
 
-    USB: only Microsoft (045E) gamepads, so a controller charging on a cable
-    can be joined to its Bluetooth entry (see merge_controllers). Other USB
-    gamepads stay hidden."""
+    USB: only Microsoft (045E) gamepads and Sony DualShock 4s, so a
+    controller charging on a cable can be joined to its Bluetooth entry (see
+    merge_controllers). Other USB gamepads stay hidden.
+
+    DualShock 4 (PS4 controller): named and typed here; its battery comes from
+    providers/dualshock4.py because Windows keeps no level for it."""
     g = group.first_gamepad
     if g is None:
         return None
+    ds4 = is_ds4(g.vendor_id, g.product_id)
+    name = "PS4 controller (DualShock 4)" if ds4 else None
+    battery = BatteryType.INTERNAL_RECHARGEABLE if ds4 else BatteryType.UNKNOWN
     if g.transport == HostTransport.USB:
-        if g.vendor_id != MICROSOFT_VID:
+        if g.vendor_id != MICROSOFT_VID and not ds4:
             return None
         dev_id = f"usb-controller:{g.vendor_id:04x}:{g.product_id:04x}:{short_hash(group.key)}"
-        info = MouseInfo(dev_id, g.product or "Xbox controller", g.manufacturer or None, None,
+        info = MouseInfo(dev_id, name or g.product or "Xbox controller", g.manufacturer or None, None,
                          g.vendor_id, g.product_id, ConnectionMode.WIRED_USB, HostTransport.USB,
-                         BatteryType.UNKNOWN, ReceiverState.NOT_APPLICABLE, Compatibility.EXPERIMENTAL,
+                         battery, ReceiverState.NOT_APPLICABLE, Compatibility.EXPERIMENTAL,
                          kind="controller")
         return DiscoveredMouse(info, dev_id, list(group.interfaces))
     if g.transport != HostTransport.BLUETOOTH:
         return None
     dev_id = f"bt-controller:{g.vendor_id:04x}:{g.product_id:04x}:{short_hash(group.key)}"
-    info = MouseInfo(dev_id, g.product or "Bluetooth controller", g.manufacturer or None, None,
+    info = MouseInfo(dev_id, name or g.product or "Bluetooth controller", g.manufacturer or None, None,
                      g.vendor_id, g.product_id, ConnectionMode.BLUETOOTH, HostTransport.BLUETOOTH,
-                     BatteryType.UNKNOWN, ReceiverState.NOT_APPLICABLE, Compatibility.EXPERIMENTAL,
+                     battery, ReceiverState.NOT_APPLICABLE, Compatibility.EXPERIMENTAL,
                      kind="controller")
     return DiscoveredMouse(info, dev_id, list(group.interfaces))
 
@@ -216,16 +224,22 @@ def merge_controllers(pads: list[DiscoveredMouse]) -> list[DiscoveredMouse]:
     Bluetooth, they're one controller: shown as Wired USB, keeping the
     Bluetooth card's ID (so it's the same card when unplugged), with both
     sets of interfaces so the Bluetooth battery level can still be read.
+    The same rule applies per maker to DualShock 4s (a PS4 controller on its
+    cable also stays connected over Bluetooth). Its charging state is reported
+    by the controller itself, so no "assumed" note is needed.
     Anything else is left as-is."""
-    usb = [p for p in pads if p.info.vendor_id == MICROSOFT_VID and p.info.host_transport == HostTransport.USB]
-    bt = [p for p in pads if p.info.vendor_id == MICROSOFT_VID and p.info.host_transport == HostTransport.BLUETOOTH]
-    if len(usb) != 1 or len(bt) != 1:
-        return pads
-    u, b = usb[0], bt[0]
-    info = replace(b.info, connection_mode=ConnectionMode.WIRED_USB)
-    merged = DiscoveredMouse(info, u.interface_key, list(u.interfaces) + list(b.interfaces),
-                             note="Plugged in by cable; charging is assumed from the cable.")
-    return [p for p in pads if p is not u and p is not b] + [merged]
+    out = list(pads)
+    for vendor in (MICROSOFT_VID, SONY_VID):
+        usb = [p for p in out if p.info.vendor_id == vendor and p.info.host_transport == HostTransport.USB]
+        bt = [p for p in out if p.info.vendor_id == vendor and p.info.host_transport == HostTransport.BLUETOOTH]
+        if len(usb) != 1 or len(bt) != 1:
+            continue
+        u, b = usb[0], bt[0]
+        info = replace(b.info, connection_mode=ConnectionMode.WIRED_USB)
+        note = None if vendor == SONY_VID else "Plugged in by cable; charging is assumed from the cable."
+        merged = DiscoveredMouse(info, u.interface_key, list(u.interfaces) + list(b.interfaces), note=note)
+        out = [p for p in out if p is not u and p is not b] + [merged]
+    return out
 
 
 def build_mouse(group: Group) -> tuple[Optional[DiscoveredMouse], bool]:

@@ -18,8 +18,8 @@ What BatteryBar can read today, and how sure we are.
 | Razer Viper V3 Pro SE | HyperPolling dongle (sold separately) | unknown | — | — | ⚪ Detected only | Not tested yet. A diagnostics report would let us add it. |
 | Razer Naga V2 HyperSpeed | 2.4 GHz receiver | `1532:00B4` | ✅ matches Synapse | n/a (AA cell) | ✅ Verified | |
 | Razer Naga V2 HyperSpeed | Bluetooth | `068E:00B5` ("Naga V2 HS") | ✅ matches Synapse | n/a (AA cell) | ✅ Verified | The mouse reports a different level on Bluetooth than on its receiver (52% vs 36% at the same moment, same in Synapse), so the % can jump when you switch mode. |
-| Razer Basilisk X HyperSpeed | 2.4 GHz receiver | `1532:0083` | 🟡 from OpenRazer | n/a (AA cell) | 🟡 Experimental | Uses transaction ID `0xFF` (unlike the mice above). Not yet tested on real hardware: please send a device report. |
-| Razer Basilisk X HyperSpeed | Bluetooth | name match | 🟡 if Windows has the level | n/a (AA cell) | 🟡 Experimental | Matched by its Bluetooth name until someone sends its Bluetooth ID. |
+| Razer Basilisk X HyperSpeed | 2.4 GHz receiver | `1532:0083` | 🟡 from OpenRazer | n/a (AA cell) | 🟡 Experimental | Uses transaction ID `0xFF` (unlike the mice above). Receiver not yet tested on real hardware: please send a device report. |
+| Razer Basilisk X HyperSpeed | Bluetooth | name match | ✅ matches Synapse and Windows | n/a (AA cell) | ✅ Verified | Matched by its Bluetooth name (ID not recorded yet). |
 | Other Bluetooth mice | Bluetooth | any | 🟡 if Windows shows a battery % in *Settings → Bluetooth & devices* | unknown | 🟡 Experimental | BatteryBar reads the level Windows already has. |
 | Other mice | any | any | — | — | ⚪ Detected only | Shown as *Not supported yet*. |
 

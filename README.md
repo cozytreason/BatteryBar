@@ -48,7 +48,7 @@ Prefer no installer? Download **`BatteryBar-portable.zip`**, unzip it anywhere, 
 |---|---|---|---|
 | Razer Viper V3 Pro SE | ✅ Verified | ✅ Verified (+ charging) | — |
 | Razer Naga V2 HyperSpeed | ✅ Verified | — | ✅ Verified |
-| Razer Basilisk X HyperSpeed | 🟡 Experimental | — | 🟡 Experimental |
+| Razer Basilisk X HyperSpeed | 🟡 Experimental | — | ✅ Verified |
 | Other Bluetooth mice | — | — | 🟡 If Windows knows the level |
 | Any other mouse | Detected, battery not supported yet | | |
 

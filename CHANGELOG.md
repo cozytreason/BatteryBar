@@ -1,7 +1,11 @@
 # Changelog
 
+## 0.3.2
+- Razer Basilisk X HyperSpeed on Bluetooth is now ✅ verified (matches Synapse and Windows).
+- Small internal improvements.
+
 ## 0.3.1
-- Experimental support for the **Razer Basilisk X HyperSpeed**: HyperSpeed receiver (`1532:0083`) and Bluetooth. Battery level only (AA cell), using OpenRazer's documented read-only command. Device reports welcome.
+- **Razer Basilisk X HyperSpeed** support (AA cell, battery level only): Bluetooth ✅ verified against Synapse and Windows; HyperSpeed receiver (`1532:0083`) 🟡 experimental, using OpenRazer's documented read-only command. Receiver device reports welcome.
 - GitHub releases now publish automatically (build permission fix).
 
 ## 0.3.0 — Desktop app

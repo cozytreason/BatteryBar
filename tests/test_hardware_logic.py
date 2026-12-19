@@ -438,7 +438,8 @@ def test_basilisk_x_hyperspeed_uses_transaction_ff_and_no_charging_query():
 
 def test_basilisk_x_bluetooth_name_match_but_not_v3_x():
     from batterybar.providers.windows_hid import bluetooth_lookup
-    assert bluetooth_lookup(0, 0, "Basilisk X HyperSpeed")[0] == "Razer Basilisk X HyperSpeed"
+    found = bluetooth_lookup(0, 0, "Basilisk X HyperSpeed")
+    assert found[0] == "Razer Basilisk X HyperSpeed" and found[3].value == "Verified"
     assert bluetooth_lookup(0, 0, "BSK V3 X HyperSpeed") is None
     assert bluetooth_lookup(0, 0, "Basilisk V3 X HyperSpeed") is None
 
